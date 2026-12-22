@@ -1,32 +1,31 @@
-import "boxicons/css/boxicons.min.css";
 import { AnimatePresence, motion } from "framer-motion";
-import { FiGithub, FiLinkedin, FiHome, FiUser, FiCode, FiMail, FiCpu, FiMenu, FiX, FiTwitter } from "react-icons/fi";
+import { FiGithub, FiLinkedin, FiMenu, FiX, FiTwitter } from "react-icons/fi";
 import { useState, useEffect } from "react";
 
 const navItems = [
-  { name: "Home", path: "#home", icon: FiHome, id: 'home' },
-  { name: "About", path: "#about", icon: FiUser, id: 'about' },
-  { name: "Projects", path: "#projects", icon: FiCode, id: 'projects' },
-  { name: "Skills", path: "#skills", icon: FiCpu, id: 'skills' },
-  { name: "Contact", path: "#contact", icon: FiMail, id: 'contact' },
+  { name: "Home", path: "#home", id: "home" },
+  { name: "About", path: "#about", id: "about" },
+  { name: "Projects", path: "#projects", id: "projects" },
+  { name: "Skills", path: "#skills", id: "skills" },
+  { name: "Contact", path: "#contact", id: "contact" },
 ];
 
 const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState('home');
-  
+  const [activeSection, setActiveSection] = useState("home");
+
   const toggleMenu = () => setIsOpen(!isOpen);
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
+      setScrolled(window.scrollY > 24);
     };
 
     const observerOptions = {
       root: null,
-      rootMargin: '-20% 0px -35% 0px',
-      threshold: 0.1
+      rootMargin: "-20% 0px -35% 0px",
+      threshold: 0.1,
     };
 
     const observerCallback = (entries) => {
@@ -38,16 +37,16 @@ const Header = () => {
     };
 
     const observer = new IntersectionObserver(observerCallback, observerOptions);
-    
-    navItems.forEach(item => {
+
+    navItems.forEach((item) => {
       const element = document.getElementById(item.id);
       if (element) observer.observe(element);
     });
 
-    window.addEventListener('scroll', handleScroll);
-    
+    window.addEventListener("scroll", handleScroll);
+
     return () => {
-      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener("scroll", handleScroll);
       observer.disconnect();
     };
   }, []);
@@ -58,111 +57,84 @@ const Header = () => {
     if (element) {
       const offsetTop = element.offsetTop;
       window.scrollTo({
-        top: offsetTop - 80, // Adjust for header height
-        behavior: 'smooth'
+        top: offsetTop - 72,
+        behavior: "smooth",
       });
       setIsOpen(false);
     }
   };
 
-  const containerVariants = {
-    hidden: { opacity: 0, y: -20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.6,
-        staggerChildren: 0.1
-      }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: -10 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.4
-      }
-    }
-  };
-
   return (
-    <motion.header
-      className={`z-50 sticky top-0 flex justify-between pt-6 pb-6 md:pt-4 md:pb-4 items-center transition-all duration-300 ${
-        scrolled ? 'bg-black/80 backdrop-blur-md border-b border-white/10 shadow-lg' : 'bg-transparent'
+    <header
+      className={`z-50 sticky top-0 transition-colors duration-200 border-b ${
+        scrolled
+          ? "bg-[#0b0c0e]/90 backdrop-blur-md border-zinc-800/80"
+          : "bg-[#0b0c0e]/70 backdrop-blur-sm border-transparent"
       }`}
-      initial="hidden"
-      animate="visible"
-      variants={containerVariants}
     >
-      <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-        <motion.div 
-          className="lg:text-4xl md:text-2xl text-xl font-extrabold text-white leading-tight cursor-pointer"
-          variants={itemVariants}
-          onClick={(e) => handleNavClick(e, '#home')}
+      <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+        <a
+          href="#home"
+          onClick={(e) => handleNavClick(e, "#home")}
+          className="text-base sm:text-lg font-semibold tracking-tight text-zinc-100 hover:text-white transition-colors"
         >
           Sarabdeep Singh Bilkhu
-        </motion.div>
+        </a>
 
-        <motion.nav 
-          className="lg:flex hidden space-x-8"
-          variants={containerVariants}
-        >
+        <nav className="hidden md:flex items-center space-x-7">
           {navItems.map((item) => (
-            <motion.div
+            <a
               key={item.name}
-              variants={itemVariants}
+              href={item.path}
+              onClick={(e) => handleNavClick(e, item.path)}
+              className={`text-sm transition-colors duration-150 ${
+                activeSection === item.id
+                  ? "text-zinc-100 font-medium"
+                  : "text-zinc-400 hover:text-zinc-100"
+              }`}
             >
-              <a
-                href={item.path}
-                onClick={(e) => handleNavClick(e, item.path)}
-                className={`relative text-gray-300 hover:text-white transition-all duration-300 group flex items-center gap-1 ${
-                  activeSection === item.id ? 'text-white' : ''
-                }`}
-              >
-                <item.icon className="w-4 h-4" />
-                {item.name}
-                <span className={`absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-blue-400 to-purple-500 transition-all duration-300 group-hover:w-full ${
-                  activeSection === item.id ? 'w-full' : ''
-                }`}></span>
-              </a>
-            </motion.div>
+              {item.name}
+            </a>
           ))}
-        </motion.nav>
+        </nav>
 
-        <motion.div 
-          className="md:flex hidden items-center space-x-4"
-          variants={containerVariants}
-        >
-          <motion.a
-            variants={itemVariants}
+        <div className="hidden md:flex items-center space-x-2">
+          <a
             href="https://github.com/SarabdeepSBilkhu"
-            className="text-gray-300 hover:text-white transition-all duration-300 p-2 rounded-full hover:bg-white/10"
-            whileHover={{ scale: 1.1, rotate: 5 }}
-            whileTap={{ scale: 0.9 }}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub"
+            className="text-zinc-400 hover:text-zinc-100 transition-colors p-2 rounded-md hover:bg-zinc-800/60"
           >
-            <FiGithub className="w-5 h-5" />
-          </motion.a>
-
-          <motion.a
-            variants={itemVariants}
+            <FiGithub className="w-4 h-4" />
+          </a>
+          <a
             href="https://www.linkedin.com/in/sarabdeep-singh-bilkhu/"
-            className="text-gray-300 hover:text-white transition-all duration-300 p-2 rounded-full hover:bg-white/10"
-            whileHover={{ scale: 1.1, rotate: 5 }}
-            whileTap={{ scale: 0.9 }}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn"
+            className="text-zinc-400 hover:text-zinc-100 transition-colors p-2 rounded-md hover:bg-zinc-800/60"
           >
-            <FiLinkedin className="w-5 h-5" />
-          </motion.a>
-        </motion.div>
-        <motion.button
-          className="lg:hidden text-white focus:outline-none p-2"
+            <FiLinkedin className="w-4 h-4" />
+          </a>
+          <a
+            href="https://x.com/s_bilkhu_"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="X"
+            className="text-zinc-400 hover:text-zinc-100 transition-colors p-2 rounded-md hover:bg-zinc-800/60"
+          >
+            <FiTwitter className="w-4 h-4" />
+          </a>
+        </div>
+
+        <button
+          className="md:hidden text-zinc-200 focus:outline-none p-2 rounded-md hover:bg-zinc-800/60"
           onClick={toggleMenu}
-          whileTap={{ scale: 0.9 }}
+          aria-label="Toggle menu"
         >
-          {isOpen ? <FiX className="w-8 h-8" /> : <FiMenu className="w-8 h-8" />}
-        </motion.button>
+          {isOpen ? <FiX className="w-5 h-5" /> : <FiMenu className="w-5 h-5" />}
+        </button>
       </div>
 
       <AnimatePresence>
@@ -171,73 +143,59 @@ const Header = () => {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="lg:hidden absolute top-full left-0 w-full bg-black/95 backdrop-blur-md text-white z-50 shadow-lg border-b border-white/10"
+            transition={{ duration: 0.2 }}
+            className="md:hidden bg-[#0b0c0e] border-b border-zinc-800 overflow-hidden"
           >
-            <motion.nav 
-              className="flex flex-col space-y-2 p-4"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.1 }}
-            >
-              {navItems.map((item, index) => (
-                <motion.div
+            <nav className="flex flex-col space-y-1 px-6 py-4">
+              {navItems.map((item) => (
+                <a
                   key={item.name}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.1 }}
+                  href={item.path}
+                  onClick={(e) => handleNavClick(e, item.path)}
+                  className={`py-2.5 px-3 rounded-md text-sm transition-colors ${
+                    activeSection === item.id
+                      ? "bg-zinc-800/80 text-zinc-100 font-medium"
+                      : "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/40"
+                  }`}
                 >
-                  <a
-                    href={item.path}
-                    onClick={(e) => handleNavClick(e, item.path)}
-                    className={`flex items-center gap-3 p-3 rounded-lg transition-all duration-200 hover:bg-white/10 ${
-                      activeSection === item.id ? 'bg-white/10 text-white' : 'text-gray-300'
-                    }`}
-                  >
-                    <item.icon className="w-4 h-4" />
-                    {item.name}
-                  </a>
-                </motion.div>
+                  {item.name}
+                </a>
               ))}
-            </motion.nav>
+            </nav>
 
-            <motion.div 
-              className="pt-4 border-t border-white/10 p-4"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.3 }}
-            >
-              <div className="flex space-x-4">
-                <motion.a
-                  href="https://github.com/SarabdeepSBilkhu"
-                  className="text-gray-300 hover:text-white transition-all duration-300 p-2 rounded-full hover:bg-white/10"
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.9 }}
-                >
-                  <FiGithub className="w-5 h-5" />
-                </motion.a>
-                <motion.a
-                  href="https://x.com/s_bilkhu_"
-                  className="text-gray-300 hover:text-white transition-all duration-300 p-2 rounded-full hover:bg-white/10"
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.9 }}
-                >
-                  <FiTwitter className="w-5 h-5" />
-                </motion.a>
-                <motion.a
-                  href="https://www.linkedin.com/in/sarabdeep-singh-bilkhu/"
-                  className="text-gray-300 hover:text-white transition-all duration-300 p-2 rounded-full hover:bg-white/10"
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.9 }}
-                >
-                  <FiLinkedin className="w-5 h-5" />
-                </motion.a>
-              </div>
-            </motion.div>
+            <div className="px-6 py-3 border-t border-zinc-800 flex items-center space-x-3">
+              <a
+                href="https://github.com/SarabdeepSBilkhu"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+                className="text-zinc-400 hover:text-zinc-100 p-2 rounded-md hover:bg-zinc-800/60"
+              >
+                <FiGithub className="w-4 h-4" />
+              </a>
+              <a
+                href="https://www.linkedin.com/in/sarabdeep-singh-bilkhu/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                className="text-zinc-400 hover:text-zinc-100 p-2 rounded-md hover:bg-zinc-800/60"
+              >
+                <FiLinkedin className="w-4 h-4" />
+              </a>
+              <a
+                href="https://x.com/s_bilkhu_"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="X"
+                className="text-zinc-400 hover:text-zinc-100 p-2 rounded-md hover:bg-zinc-800/60"
+              >
+                <FiTwitter className="w-4 h-4" />
+              </a>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.header>
+    </header>
   );
 };
 

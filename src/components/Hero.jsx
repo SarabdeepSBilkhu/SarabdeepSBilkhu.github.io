@@ -1,263 +1,193 @@
-import "boxicons/css/boxicons.min.css";
-import Spline from "@splinetool/react-spline";
-import { FiUser, FiMail, FiMessageSquare, FiX, FiDownload, FiGithub, FiLinkedin } from "react-icons/fi";
-import { useState, useContext, useEffect } from "react";
-import { CursorContext } from "../context/CursorContext";
+import { FiUser, FiMail, FiMessageSquare, FiX, FiDownload, FiArrowRight } from "react-icons/fi";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ScrollReveal from "../components/ScrollReveal";
 
 const Hero = () => {
+  const [contactFormOpen, setContactFormOpen] = useState(false);
+  const [formData, setFormData] = useState({ name: "", email: "", message: "" });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState(null);
 
-    const [contactFormOpen, setContactFormOpen] = useState(false);
-    const { setCursorVisible } = useContext(CursorContext);
+  const openContactForm = () => setContactFormOpen(true);
 
-    // Add state for form data and submission
-    const [formData, setFormData] = useState({ name: "", email: "", message: "" });
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [submitStatus, setSubmitStatus] = useState(null);
+  const closeContactForm = () => {
+    setContactFormOpen(false);
+    setFormData({ name: "", email: "", message: "" });
+    setSubmitStatus(null);
+  };
 
-    useEffect(() => {
-      setCursorVisible(true); // Always show the custom cursor
-    }, [contactFormOpen, setCursorVisible]);
+  const handleInputChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
 
-    const openContactForm = () => {
-        setContactFormOpen(true);
-    }
-
-    const closeContactForm = () => {
-        setContactFormOpen(false);
-        setFormData({ name: "", email: "", message: "" });
-        setSubmitStatus(null);
-    }
-
-    const handleInputChange = (e) => {
-      setFormData({
-        ...formData,
-        [e.target.name]: e.target.value
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    try {
+      const response = await fetch("https://formspree.io/f/manbqgje", {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
       });
-    };
-
-    const handleSubmit = async (e) => {
-      e.preventDefault();
-      setIsSubmitting(true);
-      try {
-        const response = await fetch('https://formspree.io/f/manbqgje', {
-          method: 'POST',
-          headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(formData)
-        });
-        if (response.ok) {
-          setSubmitStatus("success");
-          setFormData({ name: "", email: "", message: "" });
-        } else {
-          setSubmitStatus("error");
-        }
-      } catch {
+      if (response.ok) {
+        setSubmitStatus("success");
+        setFormData({ name: "", email: "", message: "" });
+      } else {
         setSubmitStatus("error");
       }
-      setIsSubmitting(false);
-      setTimeout(() => setSubmitStatus(null), 3000);
-    };
+    } catch {
+      setSubmitStatus("error");
+    }
+    setIsSubmitting(false);
+    setTimeout(() => setSubmitStatus(null), 3000);
+  };
 
   return (
-    <main className="flex flex-1 flex-col justify-between min-h-screen py-12">
-      <div className="w-full px-4 md:px-10 lg:px-20 py-8 relative">
-        
-        {/* 3D Model - positioned absolutely on desktop, static on mobile */}
-        <ScrollReveal
-          className="hidden lg:block lg:absolute lg:top-8 lg:right-4 xl:right-32 lg:w-[480px] lg:h-[480px] rounded-lg shadow-2xl overflow-hidden"
-          delay={0.5}
-        >
-          <Spline scene="https://prod.spline.design/JLccJBIspasqBmdj/scene.splinecode" />
-          <div className="absolute bottom-4 right-4 w-36 h-11 bg-black rounded-md z-20" />
-        </ScrollReveal>
-        
-        {/* Content - with right margin on desktop to make space for 3D model */}
-        <div className="lg:mr-[480px] flex flex-col items-center lg:items-start text-center lg:text-left">
-          <ScrollReveal
-            className="introducing-container lg:text-xl sm:text-lg 
-            text-sm w-full md:w-[300px] h-[33px] font-bold
-            flex items-center justify-center mb-8 relative"
-            delay={0.2}
-          >
-            <div className="text-white">
-              Developer Portfolio
-            </div>
-          </ScrollReveal>
-
-          <ScrollReveal
-            className="max-w-full"
-            delay={0.4}
-          >
-            <h1
-              className="lg:text-5xl sm:text-4xl text-2xl 
-              font-extrabold mb-5 text-white"
-            >
-              Building Practical Software
-            </h1>
-
-            <p className="lg:max-w-[500px] text-gray-300 leading-relaxed">
-                I develop functional, reliable applications. My work covers frontend interfaces, 
-                backend systems, and software architecture. I focus on structured code, performance, 
-                and usability to create maintainable solutions that solve real problems.
-            </p>
-          </ScrollReveal>
-
-          <ScrollReveal 
-            className="mt-8 flex flex-col sm:flex-row gap-4 w-full sm:w-auto"
-            delay={0.6}
-          >
-            <motion.a
-              href="#"
-              onClick={(e) => { e.preventDefault(); openContactForm(); }}
-              className="w-full sm:w-[208px] h-[44px] inline-flex items-center 
-              justify-center border border-white/20 rounded-full 
-              text-sm tracking-wider glass-effect hover:bg-white/10 transition-all duration-300"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-                <FiMail className="mr-2" />
-               Contact Me
-            </motion.a>
-
-            <motion.a
-              href="/resume.pdf"
-              className="w-full sm:w-[208px] h-[44px] inline-flex items-center 
-              justify-center border border-white/20 rounded-full 
-              text-sm tracking-wider glass-effect hover:bg-white/10 transition-all duration-300"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-                <FiDownload className="mr-2" />
-                  View Resume
-            </motion.a>
-          </ScrollReveal>
+    <div className="max-w-5xl mx-auto px-6 min-h-[calc(100vh-4rem)] flex flex-col justify-center py-16">
+      <ScrollReveal>
+        <div className="inline-flex items-center gap-2 text-xs font-mono text-zinc-400 mb-6">
+          <span className="w-2 h-2 rounded-full bg-emerald-500" />
+          <span>Software Developer · Jalandhar, India</span>
         </div>
-        
-        <AnimatePresence>
-          {contactFormOpen && (
-            <motion.div 
-              className={`fixed inset-0 bg-black/50 backdrop-blur-custom flex items-center justify-center z-50 p-4 force-cursor`}
-              onClick={closeContactForm}
+
+        <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-zinc-100 leading-[1.1] max-w-3xl mb-6">
+          Building reliable, practical software.
+        </h1>
+
+        <p className="text-base sm:text-lg text-zinc-400 leading-relaxed max-w-2xl mb-10">
+          I develop functional applications across frontend interfaces, backend systems,
+          and software architecture. My focus is on structured code, performance, and
+          usability to create maintainable solutions for real-world problems.
+        </p>
+
+        <div className="flex flex-wrap items-center gap-4">
+          <button
+            type="button"
+            onClick={openContactForm}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-zinc-100 text-zinc-950 text-sm font-medium hover:bg-white transition-colors"
+          >
+            <FiMail className="w-4 h-4" />
+            Contact Me
+            <FiArrowRight className="w-4 h-4" />
+          </button>
+
+          <a
+            href="/resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-zinc-700 text-zinc-200 text-sm font-medium hover:border-zinc-500 hover:bg-zinc-900 transition-colors"
+          >
+            <FiDownload className="w-4 h-4" />
+            View Resume
+          </a>
+        </div>
+      </ScrollReveal>
+
+      <AnimatePresence>
+        {contactFormOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+            onClick={closeContactForm}
+          >
+            <motion.div
+              initial={{ scale: 0.96, opacity: 0, y: 8 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.96, opacity: 0, y: 8 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+              className="bg-[#121418] border border-zinc-800 rounded-xl shadow-2xl w-full max-w-md p-6 text-zinc-100"
+              onClick={(e) => e.stopPropagation()}
             >
-              <motion.div 
-                initial={{ scale: 0.8, opacity: 0, y: 30 }}
-                animate={{ scale: 1, opacity: 1, y: 0 }}
-                exit={{ scale: 0.8, opacity: 0, y: 30 }}
-                transition={{ 
-                  type: "spring",
-                  damping: 20,
-                  stiffness: 200,
-                  duration: 0.8 
-                }}
-                className="glass-effect rounded-2xl shadow-xl w-full max-w-md p-6 text-white"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <div className="flex justify-between mb-6 items-center">
-                  <h1 className="text-2xl font-bold text-white">
-                    Get in Touch
-                  </h1>
-                  <motion.button 
-                    onClick={closeContactForm}
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.9 }}
-                    className="p-2"
-                  >
-                    <FiX className="w-5 h-5 text-white font-extrabold" />
-                  </motion.button>
+              <div className="flex justify-between mb-6 items-center">
+                <h2 className="text-xl font-semibold text-zinc-100">
+                  Get in Touch
+                </h2>
+                <button
+                  type="button"
+                  onClick={closeContactForm}
+                  aria-label="Close modal"
+                  className="p-1.5 rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors"
+                >
+                  <FiX className="w-5 h-5" />
+                </button>
+              </div>
+
+              <form onSubmit={handleSubmit} className="flex flex-col gap-5 text-sm">
+                <div className="flex items-center gap-3 border-b border-zinc-800 focus-within:border-zinc-500 transition-colors pb-1">
+                  <FiUser className="text-zinc-500 shrink-0" />
+                  <input
+                    type="text"
+                    name="name"
+                    placeholder="Your Name"
+                    required
+                    value={formData.name}
+                    onChange={handleInputChange}
+                    className="flex-1 bg-transparent outline-none py-2 text-zinc-100 placeholder-zinc-500"
+                  />
                 </div>
 
-                <form onSubmit={handleSubmit} className="flex flex-col gap-6 text-sm">
-                  <div className="flex items-center gap-3">
-                    <FiUser className="text-lg text-blue-300" />
-                    <input
-                      type="text"
-                      name="name"
-                      placeholder="Your Name"
-                      required
-                      value={formData.name}
-                      onChange={handleInputChange}
-                      className="flex-1 bg-transparent border-b border-white/20 outline-none py-2 placeholder-white/70 focus:border-blue-400 transition-colors duration-300"
-                    />
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <FiMail className="text-lg text-blue-300" />
-                    <input
-                      type="email"
-                      name="email"
-                      placeholder="Your Email"
-                      required
-                      value={formData.email}
-                      onChange={handleInputChange}
-                      className="flex-1 bg-transparent border-b border-white/20 outline-none py-2 placeholder-white/70 focus:border-blue-400 transition-colors duration-300"
-                    />
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <FiMessageSquare className="text-lg text-blue-300 mt-2" />
-                    <textarea
-                      name="message"
-                      rows="4"
-                      placeholder="Your Message"
-                      required
-                      value={formData.message}
-                      onChange={handleInputChange}
-                      className="flex-1 bg-transparent border-b border-white/20 outline-none py-2 placeholder-white/70 resize-none focus:border-blue-400 transition-colors duration-300"
-                    />
-                  </div>
+                <div className="flex items-center gap-3 border-b border-zinc-800 focus-within:border-zinc-500 transition-colors pb-1">
+                  <FiMail className="text-zinc-500 shrink-0" />
+                  <input
+                    type="email"
+                    name="email"
+                    placeholder="Your Email"
+                    required
+                    value={formData.email}
+                    onChange={handleInputChange}
+                    className="flex-1 bg-transparent outline-none py-2 text-zinc-100 placeholder-zinc-500"
+                  />
+                </div>
 
-                  <motion.button
-                    type="submit"
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className={`self-center mt-4 px-8 py-3 rounded-full font-semibold 
-                      bg-gradient-to-r from-blue-500 via-purple-600 to-indigo-500 
-                      hover:from-blue-600 hover:to-indigo-600 transition-all duration-300 text-white shadow-md pulse-glow ${isSubmitting ? 'opacity-60 cursor-not-allowed' : ''}`}
-                    disabled={isSubmitting}
-                  >
-                    {isSubmitting ? 'Sending...' : 'Send Message'}
-                  </motion.button>
+                <div className="flex items-start gap-3 border-b border-zinc-800 focus-within:border-zinc-500 transition-colors pb-1">
+                  <FiMessageSquare className="text-zinc-500 mt-2.5 shrink-0" />
+                  <textarea
+                    name="message"
+                    rows="4"
+                    placeholder="Your Message"
+                    required
+                    value={formData.message}
+                    onChange={handleInputChange}
+                    className="flex-1 bg-transparent outline-none py-2 text-zinc-100 placeholder-zinc-500 resize-none"
+                  />
+                </div>
 
-                  {submitStatus === "success" && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="text-center p-3 rounded-lg bg-green-500/20 border border-green-500/30 mt-2"
-                    >
-                      <p className="text-green-400 text-sm">Message sent successfully!</p>
-                    </motion.div>
-                  )}
-                  {submitStatus === "error" && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="text-center p-3 rounded-lg bg-red-500/20 border border-red-500/30 mt-2"
-                    >
-                      <p className="text-red-400 text-sm">Failed to send message. Please try again later.</p>
-                    </motion.div>
-                  )}
-                </form>
-              </motion.div>
+                <button
+                  type="submit"
+                  className={`mt-2 w-full py-2.5 rounded-lg font-medium bg-zinc-100 text-zinc-950 hover:bg-white transition-colors ${
+                    isSubmitting ? "opacity-60 cursor-not-allowed" : ""
+                  }`}
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? "Sending..." : "Send Message"}
+                </button>
+
+                {submitStatus === "success" && (
+                  <div className="text-center p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
+                    <p className="text-emerald-400 text-sm">Message sent successfully!</p>
+                  </div>
+                )}
+                {submitStatus === "error" && (
+                  <div className="text-center p-3 rounded-lg bg-red-500/10 border border-red-500/30">
+                    <p className="text-red-400 text-sm">Failed to send message. Please try again later.</p>
+                  </div>
+                )}
+              </form>
             </motion.div>
-          )}
+          </motion.div>
+        )}
       </AnimatePresence>
-      </div>
-
-      <ScrollReveal 
-        className="mt-auto px-4"
-        delay={1.0}
-      >
-        <motion.h1 
-          className="lg:text-3xl md:text-2xl text-lg
-          font-extrabold mb-20 tracking-wider text-center text-white"
-        >
-          &quot;Clean code. Clear visuals. Useful insights.&quot;
-
-        </motion.h1>
-      </ScrollReveal>
-    </main>
+    </div>
   );
 };
 

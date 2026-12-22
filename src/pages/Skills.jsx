@@ -2,56 +2,44 @@ import { FaReact, FaPython, FaHtml5, FaCss3Alt, FaGitAlt } from "react-icons/fa"
 import { SiTailwindcss, SiJavascript, SiNodedotjs, SiTypescript } from "react-icons/si";
 import ScrollReveal from "../components/ScrollReveal";
 
+const skills = [
+  { name: "Python", icon: FaPython },
+  { name: "JavaScript", icon: SiJavascript },
+  { name: "TypeScript", icon: SiTypescript },
+  { name: "React", icon: FaReact },
+  { name: "Node.js", icon: SiNodedotjs },
+  { name: "Tailwind CSS", icon: SiTailwindcss },
+  { name: "HTML5", icon: FaHtml5 },
+  { name: "CSS3", icon: FaCss3Alt },
+  { name: "Git", icon: FaGitAlt },
+];
 
 const Skills = () => {
-  const skills = [
-    { name: "Python", icon: FaPython, color: "text-blue-300" },
-    { name: "HTML5", icon: FaHtml5, color: "text-orange-500" },
-    { name: "CSS3", icon: FaCss3Alt, color: "text-blue-500" },
-    { name: "JavaScript", icon: SiJavascript, color: "text-yellow-400" },
-    { name: "Tailwind", icon: SiTailwindcss, color: "text-teal-300" },
-    { name: "React", icon: FaReact, color: "text-cyan-400" },
-    { name: "TypeScript", icon: SiTypescript, color: "text-blue-500" },
-    { name: "Node.js", icon: SiNodedotjs, color: "text-green-500" },
-    { name: "Git", icon: FaGitAlt, color: "text-orange-400" },
-  ];
-
-
-
   return (
-    <section className="py-16 px-6 relative min-h-screen">
-      <ScrollReveal 
-        className="relative inline-block w-full mb-16"
-      >
-        <div className="flex flex-col items-center justify-center gap-6">
-          <h2
-            className="lg:text-4xl md:text-3xl text-2xl font-bold 
-            flex items-center justify-center relative z-10 
-            px-6 py-2 text-white overflow-hidden rounded-xl"
-          >
-            <span className="relative z-10">Technical Skills</span>
-          </h2>
-          <p className="text-gray-400 text-center max-w-2xl">
-            My technical toolbox and the technologies I work with.
-          </p>
-        </div>
+    <div className="max-w-5xl mx-auto px-6 min-h-[calc(100vh-4rem)] flex flex-col justify-center py-16">
+      <ScrollReveal>
+        <p className="text-xs font-mono uppercase tracking-widest text-zinc-500 mb-3">
+          03 / Skills
+        </p>
+        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-100 mb-4">
+          Technical Toolbox
+        </h2>
+        <p className="text-base text-zinc-400 leading-relaxed max-w-2xl mb-12">
+          Core languages, frameworks, and tools I use to build and ship software.
+        </p>
       </ScrollReveal>
 
-      <div 
-        className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 max-w-6xl mx-auto"
-      >
-        {skills.map((skill, index) => (
-          <ScrollReveal
-            key={skill.name}
-            className="flex flex-col items-center p-8 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-300 group hover:-translate-y-2"
-            delay={index * 0.05}
-          >
-            <skill.icon className={`${skill.color} text-5xl mb-4 group-hover:scale-110 transition-transform duration-300`} />
-            <span className="text-gray-200 font-medium">{skill.name}</span>
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+        {skills.map((skill) => (
+          <ScrollReveal key={skill.name}>
+            <div className="surface-card rounded-xl p-5 flex items-center gap-3.5">
+              <skill.icon className="w-5 h-5 text-zinc-300 shrink-0" />
+              <span className="text-sm font-medium text-zinc-200">{skill.name}</span>
+            </div>
           </ScrollReveal>
         ))}
       </div>
-    </section>
+    </div>
   );
 };
 
